@@ -86,7 +86,15 @@ if [[ -f freight-logistics.html ]]; then
   sed -i -E "s/(貨運物流專頁 · v)[0-9]+\.[0-9]+\.[0-9]+/\1${NEW}/" freight-logistics.html
 fi
 
-git add VERSION README.md index.html freight-logistics.html
+# Admin header version pill
+if [[ -f admin.html ]]; then
+  sed -i -E "s/(id=\"app-version\">)v[0-9]+\.[0-9]+\.[0-9]+/\1v${NEW}/" admin.html
+fi
+if [[ -f worker-public/admin.html ]]; then
+  sed -i -E "s/(id=\"app-version\">)v[0-9]+\.[0-9]+\.[0-9]+/\1v${NEW}/" worker-public/admin.html
+fi
+
+git add VERSION README.md index.html freight-logistics.html admin.html worker-public/admin.html
 if git diff --cached --quiet; then
   echo "No version string changes staged (already at v${NEW}?)." >&2
   exit 1

@@ -11,18 +11,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root{
-      --navy:#0a1b33;--ink:#192b43;--muted:#718094;--teal:#00aeb0;--line:#e3e9ef;
-      --paper:#eef3f7;--white:#fff;--red:#bf4d4d;--green:#167a65;
-      --shadow:0 18px 50px #13264b14;--font:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+      --navy:#001529;--ink:#1f2a37;--muted:#6b7a8d;--teal:#1677ff;--accent:#13c2c2;--line:#e8edf2;
+      --paper:#f0f2f5;--white:#fff;--red:#cf1322;--green:#389e0d;
+      --shadow:0 1px 2px #0000000a,0 8px 24px #0015290d;--font:"Noto Sans TC","Microsoft JhengHei",sans-serif;
       --display:"Outfit","Noto Sans TC",sans-serif;
+      --sider:220px;
     }
-    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--font)}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 var(--font)}
     button,input,select,textarea{font:inherit}button{cursor:pointer}.hide{display:none!important}
-    .brand{font-family:var(--display);font-size:1.35rem;font-weight:800;letter-spacing:-.04em;color:var(--navy);text-decoration:none}
-    .brand b,.brand span{color:var(--teal)}
-    .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:1px solid transparent;border-radius:10px;padding:0 16px;background:var(--navy);color:#fff;font-weight:750}
-    .button:hover{background:#143055}.button.light{background:#fff;color:var(--navy);border-color:var(--line)}.button.light:hover{background:#f5fafb}
-    .button.danger{background:#fff;color:var(--red);border-color:#f0d2d2}.button.small{min-height:34px;padding:0 11px;font-size:.84rem}
+    .brand{font-family:var(--display);font-size:1.2rem;font-weight:800;letter-spacing:-.03em;color:var(--navy);text-decoration:none}
+    .brand b,.brand span{color:var(--accent)}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;border:1px solid transparent;border-radius:6px;padding:0 14px;background:var(--teal);color:#fff;font-weight:650}
+    .button:hover{background:#0958d9}.button.light{background:#fff;color:var(--ink);border-color:var(--line)}.button.light:hover{background:#fafafa}
+    .button.danger{background:#fff;color:var(--red);border-color:#ffccc7}.button.small{min-height:30px;padding:0 10px;font-size:.82rem}
+    .button.link{background:transparent;color:var(--teal);border:0;min-height:auto;padding:0 6px;font-weight:650}
+    .button.link:hover{color:#0958d9;background:transparent}
+    .button.link.danger{color:var(--red)}
     .eyebrow{color:#087e91;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
     .field{display:grid;gap:7px;margin:14px 0}.field label{font-size:.86rem;font-weight:750;color:var(--navy)}
     .field input,.field select,.field textarea{width:100%;border:1px solid #d6e0e8;border-radius:9px;padding:11px 12px;outline:none;background:#fff;color:var(--ink)}
@@ -49,29 +53,46 @@
     .login-card > p{color:var(--muted);margin:0 0 8px}
     .login-card .button{width:100%;margin-top:8px;min-height:48px}
 
-    /* App shell */
+    /* App shell — teacher-like Ant admin */
     .shell{min-height:100vh;display:flex;flex-direction:column}
-    .bar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,3vw,28px);flex-shrink:0}
-    .bar-right{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.86rem}
-    .avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#e6f6f5;color:#087d87;font-weight:800;font-family:var(--display)}
-    .role-pill{font-size:.72rem;font-weight:800;padding:4px 8px;border-radius:999px;background:#eef2f6;color:#516172}
-    .role-pill.owner{background:#fff1d8;color:#9a6814}
-    .workspace{flex:1;display:grid;grid-template-columns:248px minmax(0,1fr);min-height:0}
-    .sidebar{background:#0a1b33;color:#c5d4e0;padding:18px 12px 28px;border-right:1px solid #13294a;overflow:auto}
-    .sidebar-label{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6f879c;padding:0 10px 12px}
-    .tree-nav{display:grid;gap:4px}
-    .tree-group{margin-top:8px}
-    .tree-group-title{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:#9eb2c4;font:inherit;font-weight:750;font-size:.78rem;letter-spacing:.04em;padding:8px 10px;border-radius:8px;text-align:left}
-    .tree-group-title:hover{background:#143055;color:#e8f0f6}
-    .tree-group-title .chev{width:14px;opacity:.7;transition:transform .15s ease}
+    .bar{height:56px;background:var(--navy);border-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;flex-shrink:0;color:#fff}
+    .bar-left{display:flex;align-items:center;gap:14px;min-width:0}
+    .bar .brand{color:#fff;font-size:1.15rem}.bar .brand b,.bar .brand span{color:var(--accent)}
+    .bar-title{font-size:.95rem;font-weight:650;opacity:.92;white-space:nowrap}
+    .bar-version{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:4px;background:#ffffff18;color:#c9d7e8;letter-spacing:.02em}
+    .bar-right{display:flex;align-items:center;gap:12px;color:#c9d7e8;font-size:.86rem}
+    .bar-right .button.light{background:transparent;color:#fff;border-color:#ffffff33}
+    .bar-right .button.light:hover{background:#ffffff14}
+    .avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#1677ff44;color:#9ec5ff;font-weight:800;font-family:var(--display)}
+    .role-pill{font-size:.72rem;font-weight:750;padding:3px 8px;border-radius:4px;background:#ffffff18;color:#e6f4ff}
+    .role-pill.owner{background:#faad1440;color:#ffe7ba}
+    .workspace{flex:1;display:grid;grid-template-columns:var(--sider) minmax(0,1fr);min-height:0}
+    .sidebar{background:#000c17;color:#a6adb4;padding:12px 8px 24px;overflow:auto}
+    .sidebar-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:#6a737c;padding:8px 12px 6px}
+    .tree-nav{display:grid;gap:2px}
+    .tree-group{margin-top:4px}
+    .tree-group-title{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:#a6adb4;font:inherit;font-weight:650;font-size:.86rem;padding:9px 12px;border-radius:6px;text-align:left}
+    .tree-group-title:hover{background:#ffffff0d;color:#fff}
+    .tree-group-title .chev{width:12px;opacity:.65;transition:transform .15s ease;font-size:.7rem}
     .tree-group.collapsed .chev{transform:rotate(-90deg)}
     .tree-group.collapsed .tree-children{display:none}
-    .tree-children{display:grid;gap:2px;padding:2px 0 4px 8px}
-    .tree-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:#d5e2ec;font:inherit;font-weight:650;font-size:.9rem;padding:9px 12px;border-radius:8px;text-align:left}
-    .tree-item:hover{background:#143055;color:#fff}
-    .tree-item.active{background:#00aeb022;color:#7fe0e1;box-shadow:inset 3px 0 0 var(--teal)}
-    .tree-item .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55;flex-shrink:0}
-    .page{padding:24px clamp(16px,3vw,36px) 64px;overflow:auto;min-width:0}
+    .tree-children{display:grid;gap:1px;padding:0 0 4px 0}
+    .tree-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:#a6adb4;font:inherit;font-weight:550;font-size:.9rem;padding:9px 12px 9px 28px;border-radius:6px;text-align:left}
+    .tree-item:hover{background:#ffffff0d;color:#fff}
+    .tree-item.active{background:var(--teal);color:#fff}
+    .tree-item .dot{display:none}
+    .page{padding:20px 24px 48px;overflow:auto;min-width:0;background:var(--paper)}
+    .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+    .page-head h1{margin:0;font-size:1.35rem;font-weight:750;color:var(--ink);font-family:var(--display);letter-spacing:-.02em}
+    .page-head p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
+    .summary-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .summary-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:var(--shadow)}
+    .summary-card .label{font-size:.8rem;color:var(--muted)}.summary-card .value{font-size:1.55rem;font-weight:800;color:var(--ink);margin-top:2px;font-family:var(--display)}
+    .pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:#fafafa}
+    .pager .meta{margin-right:auto;color:var(--muted);font-size:.82rem}
+    .pager button{min-width:32px;height:32px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+    .pager button:disabled{opacity:.4;cursor:not-allowed}
+    .pager button.active{background:var(--teal);border-color:var(--teal);color:#fff}
     .hero-strip{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-bottom:22px;align-items:stretch}
     .hero-copy{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 8px 30px #13264b08}
     .hero-copy h1{margin:8px 0 8px;font-family:var(--display);font-size:clamp(1.7rem,3vw,2.3rem);color:var(--navy);letter-spacing:-.03em}
@@ -142,8 +163,9 @@
       .login-visual{min-height:220px}
       .hero-strip{grid-template-columns:1fr}
       .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .summary-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
       .workspace{grid-template-columns:1fr}
-      .sidebar{border-right:0;border-bottom:1px solid #13294a;padding-bottom:14px}
+      .sidebar{border-right:0;border-bottom:1px solid #0b1a2a;padding-bottom:14px}
       .tree-nav{display:flex;flex-wrap:wrap;gap:6px}
       .tree-group{margin:0;width:100%}
       .tree-children{padding-left:0;display:flex;flex-wrap:wrap;gap:4px}
@@ -182,7 +204,11 @@
 
   <div class="shell hide" id="app">
     <header class="bar">
-      <a class="brand" href="index.html">North<b>Go</b></a>
+      <div class="bar-left">
+        <a class="brand" href="index.html">North<span>Go</span></a>
+        <span class="bar-title">後台管理</span>
+        <span class="bar-version" id="app-version">v1.2.8</span>
+      </div>
       <div class="bar-right">
         <span id="user-label">管理者</span>
         <span class="role-pill" id="role-pill">editor</span>
@@ -193,20 +219,18 @@
 
     <div class="workspace">
     <aside class="sidebar" aria-label="後台導覽">
-      <div class="sidebar-label">選單</div>
+      <div class="sidebar-label">功能選單</div>
       <nav class="tree-nav" id="tree-nav"></nav>
     </aside>
     <main class="page">
       <section id="panel-enquiries">
-        <div class="hero-strip">
-          <div class="hero-copy">
-            <span class="eyebrow">Customer enquiries</span>
-            <h1>客戶詢問</h1>
-            <p>集中查看前台送出的貨運需求，更新處理進度並維護聯絡資料。</p>
+        <div class="page-head">
+          <div>
+            <h1>詢問案件</h1>
+            <p>集中查看前台送出的貨運需求，更新處理進度。</p>
           </div>
-          <div class="hero-photo" aria-hidden="true"><img src="admin/img/login-harbor.jpg" alt="" width="700" height="400"></div>
+          <button class="button" id="add-inquiry" type="button">＋ 新增詢問</button>
         </div>
-        <div class="title-row"><div></div><button class="button" id="add-inquiry" type="button">＋ 新增詢問</button></div>
         <section class="metrics" aria-label="詢問統計">
           <article class="metric"><div class="metric-label">全部詢問</div><div class="metric-value" id="count-all">0</div></article>
           <article class="metric new"><div class="metric-label">待處理</div><div class="metric-value" id="count-new">0</div></article>
@@ -239,36 +263,27 @@
       </section>
 
       <section id="panel-users" class="hide">
-        <div class="hero-strip">
-          <div class="hero-copy">
-            <span class="eyebrow">Team access</span>
-            <h1>帳號管理</h1>
-            <p>以表格檢視成員、角色與狀態，並支援搜尋與篩選。</p>
+        <div class="page-head">
+          <div>
+            <h1>使用者</h1>
+            <p>管理後台登入帳號、角色與啟用狀態。</p>
           </div>
-          <div class="hero-photo" aria-hidden="true"><img src="admin/img/team-collab.jpg" alt="" width="700" height="400"></div>
+          <button class="button hide" id="add-user" type="button">＋ 新增使用者</button>
         </div>
-        <div class="title-row">
-          <div class="metrics" style="margin:0;flex:1" aria-label="帳號統計">
-            <article class="metric"><div class="metric-label">全部帳號</div><div class="metric-value" id="users-total">0</div></article>
-            <article class="metric new"><div class="metric-label">擁有者</div><div class="metric-value" id="users-owners">0</div></article>
-            <article class="metric progress"><div class="metric-label">編輯者</div><div class="metric-value" id="users-editors">0</div></article>
-            <article class="metric"><div class="metric-label">已停用</div><div class="metric-value" id="users-disabled">0</div></article>
-          </div>
-          <button class="button hide" id="add-user" type="button">＋ 新增成員</button>
+        <div class="summary-cards" aria-label="帳號統計">
+          <article class="summary-card"><div class="label">全部帳號</div><div class="value" id="users-total">0</div></article>
+          <article class="summary-card"><div class="label">擁有者</div><div class="value" id="users-owners">0</div></article>
+          <article class="summary-card"><div class="label">編輯者</div><div class="value" id="users-editors">0</div></article>
+          <article class="summary-card"><div class="label">已停用</div><div class="value" id="users-disabled">0</div></article>
         </div>
         <section class="panel">
           <div class="users-toolbar">
             <div class="filters">
-              <input id="users-search" type="search" placeholder="搜尋名稱或帳號" aria-label="搜尋帳號">
+              <input id="users-search" type="search" placeholder="搜尋帳號或顯示名稱" aria-label="搜尋帳號">
               <select id="users-role-filter" aria-label="依角色篩選">
                 <option value="">全部角色</option>
                 <option value="owner">擁有者</option>
                 <option value="editor">編輯者</option>
-              </select>
-              <select id="users-group-filter" aria-label="依群組篩選">
-                <option value="">全部群組</option>
-                <option value="owners">管理群</option>
-                <option value="editors">編輯群</option>
               </select>
               <select id="users-status-filter" aria-label="依狀態篩選">
                 <option value="">全部狀態</option>
@@ -282,11 +297,10 @@
             <table class="users-table">
               <thead>
                 <tr>
-                  <th>名稱／帳號</th>
+                  <th>帳號</th>
+                  <th>顯示名稱</th>
                   <th>角色</th>
-                  <th>狀態</th>
-                  <th>群組</th>
-                  <th>建立時間</th>
+                  <th>最後登入</th>
                   <th>操作</th>
                 </tr>
               </thead>
@@ -294,19 +308,36 @@
             </table>
             <div class="empty hide" id="users-empty">目前沒有符合條件的帳號。</div>
           </div>
+          <div class="pager" id="users-pager" aria-label="分頁"></div>
+        </section>
+      </section>
+
+      <section id="panel-roles" class="hide">
+        <div class="page-head">
+          <div>
+            <h1>角色權限</h1>
+            <p>說明 owner／editor 權限範圍（與選單 RBAC 連動）。</p>
+          </div>
+        </div>
+        <section class="panel" style="padding:20px 22px">
+          <table style="min-width:0">
+            <thead><tr><th>角色</th><th>詢問 CRUD</th><th>使用者管理</th><th>選單管理</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge owner">擁有者</span></td><td>完整</td><td>完整（含停用／刪除）</td><td>完整</td></tr>
+              <tr><td><span class="badge editor">編輯者</span></td><td>完整</td><td>僅編輯自己</td><td>不可見</td></tr>
+            </tbody>
+          </table>
         </section>
       </section>
 
       <section id="panel-menus" class="hide">
-        <div class="hero-strip">
-          <div class="hero-copy">
-            <span class="eyebrow">System settings</span>
+        <div class="page-head">
+          <div>
             <h1>選單管理</h1>
-            <p>維護左側樹狀導覽；依角色顯示，變更會寫入 Cloudflare D1。</p>
+            <p>維護左側樹狀導覽；依角色顯示，變更寫入 Cloudflare D1。</p>
           </div>
-          <div class="hero-photo" aria-hidden="true"><img src="admin/img/team-collab.jpg" alt="" width="700" height="400"></div>
+          <button class="button" id="add-menu" type="button">＋ 新增選單</button>
         </div>
-        <div class="title-row"><div></div><button class="button" id="add-menu" type="button">＋ 新增選單</button></div>
         <section class="panel">
           <div class="users-toolbar">
             <div class="filters">
@@ -413,8 +444,9 @@
         <div class="field" id="menu-panel-wrap"><label for="menu-panel">Panel</label>
           <select id="menu-panel" name="panel">
             <option value="enquiries">enquiries（詢問案件）</option>
-            <option value="users">users（帳號管理）</option>
+            <option value="users">users（使用者）</option>
             <option value="menus">menus（選單管理）</option>
+            <option value="roles">roles（角色權限）</option>
             <option value="custom">custom（預留）</option>
           </select>
         </div>
@@ -476,15 +508,19 @@
       let allMenus=[];
       let navTree=[];
       let currentPanel='enquiries';
+      let usersPage=1;
+      const usersPageSize=8;
       let me={username:'',role:'',display_name:''};
       const statusNames={new:'待處理',in_progress:'處理中',completed:'已完成',archived:'封存'};
       const roleNames={owner:'擁有者',editor:'編輯者'};
-      const groupNames={owner:'管理群',editor:'編輯群'};
-      const groupKeys={owner:'owners',editor:'editors'};
       const kindNames={group:'群組',item:'功能'};
       const esc=value=>String(value??'').replace(/[&<>"']/gu,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
       const isOwner=()=>me.role==='owner';
       const rolePill=document.querySelector('#role-pill');
+      const formatTime=value=>{
+        if(!value)return '—';
+        try{return new Date(value).toLocaleString('zh-TW',{hour12:false})}catch{return '—'}
+      };
 
       function tell(message,isError=false){
         notice.textContent=message;
@@ -506,16 +542,17 @@
       }
 
       function fallbackNavTree(){
-        const biz={id:'biz',key:'biz',title:'業務管理',kind:'group',children:[
+        const content={id:'content',key:'content',title:'內容管理',kind:'group',children:[
           {id:'enquiries',key:'enquiries',title:'詢問案件',kind:'item',panel:'enquiries',children:[]},
-          {id:'users',key:'users',title:'帳號管理',kind:'item',panel:'users',children:[]}
+          {id:'users',key:'users',title:'使用者',kind:'item',panel:'users',children:[]}
         ]};
         if(isOwner()){
-          return [biz,{id:'system',key:'system',title:'系統設定',kind:'group',children:[
-            {id:'menus',key:'menus',title:'選單管理',kind:'item',panel:'menus',children:[]}
+          return [content,{id:'system',key:'system',title:'系統設定',kind:'group',children:[
+            {id:'menus',key:'menus',title:'選單管理',kind:'item',panel:'menus',children:[]},
+            {id:'roles',key:'roles',title:'角色權限',kind:'item',panel:'roles',children:[]}
           ]}];
         }
-        return [biz];
+        return [content];
       }
 
       function renderTree(){
@@ -588,15 +625,17 @@
       function showLogin(){app.classList.add('hide');loginScreen.classList.remove('hide')}
 
       function switchPanel(name){
-        const allowed=['enquiries','users','menus'];
+        const allowed=['enquiries','users','menus','roles','custom'];
         if(!allowed.includes(name))name='enquiries';
-        if(name==='menus'&&!isOwner())name='enquiries';
+        if((name==='menus'||name==='roles')&&!isOwner())name='enquiries';
+        if(name==='custom'){tell('此選單尚未綁定功能面板。',true);name=currentPanel||'enquiries'}
         currentPanel=name;
         document.querySelector('#panel-enquiries').classList.toggle('hide',name!=='enquiries');
         document.querySelector('#panel-users').classList.toggle('hide',name!=='users');
         document.querySelector('#panel-menus').classList.toggle('hide',name!=='menus');
+        document.querySelector('#panel-roles').classList.toggle('hide',name!=='roles');
         treeNav.querySelectorAll('.tree-item').forEach(btn=>btn.classList.toggle('active',btn.dataset.panel===name));
-        if(name==='users')loadUsers().catch(error=>tell(error.message,true));
+        if(name==='users'){usersPage=1;loadUsers().catch(error=>tell(error.message,true))}
         if(name==='menus')loadMenus().catch(error=>tell(error.message,true));
         if(name==='enquiries')load().catch(error=>tell(error.message,true));
       }
@@ -645,39 +684,66 @@
 
       function filteredUsers(){
         const role=document.querySelector('#users-role-filter').value;
-        const group=document.querySelector('#users-group-filter').value;
         const status=document.querySelector('#users-status-filter').value;
         return allUsers.filter(user=>{
           if(role&&user.role!==role)return false;
-          if(group&&groupKeys[user.role]!==group)return false;
           if(status==='active'&&user.disabled)return false;
           if(status==='disabled'&&!user.disabled)return false;
           return true;
         });
       }
 
+      function renderUsersPager(total){
+        const pager=document.querySelector('#users-pager');
+        const pages=Math.max(1,Math.ceil(total/usersPageSize));
+        if(usersPage>pages)usersPage=pages;
+        pager.replaceChildren();
+        const meta=document.createElement('div');
+        meta.className='meta';
+        meta.textContent=`共 ${total} 筆 · 第 ${usersPage}/${pages} 頁`;
+        pager.append(meta);
+        const prev=document.createElement('button');
+        prev.type='button';prev.textContent='‹';prev.disabled=usersPage<=1;
+        prev.addEventListener('click',()=>{usersPage-=1;renderUsers()});
+        pager.append(prev);
+        for(let page=1;page<=pages;page+=1){
+          const btn=document.createElement('button');
+          btn.type='button';btn.textContent=String(page);
+          btn.classList.toggle('active',page===usersPage);
+          btn.addEventListener('click',()=>{usersPage=page;renderUsers()});
+          pager.append(btn);
+        }
+        const next=document.createElement('button');
+        next.type='button';next.textContent='›';next.disabled=usersPage>=pages;
+        next.addEventListener('click',()=>{usersPage+=1;renderUsers()});
+        pager.append(next);
+      }
+
       function renderUsers(){
         usersRows.replaceChildren();
         const list=filteredUsers();
         usersEmpty.classList.toggle('hide',list.length>0);
-        for(const user of list){
+        renderUsersPager(list.length);
+        const start=(usersPage-1)*usersPageSize;
+        const pageItems=list.slice(start,start+usersPageSize);
+        for(const user of pageItems){
           const tr=document.createElement('tr');
           const name=user.display_name||user.username||'—';
-          const initial=esc(String(name).slice(0,1).toUpperCase());
+          const initial=esc(String(user.username||name).slice(0,1).toUpperCase());
           const canEdit=isOwner()||Number(user.id)===Number(me.id);
-          const canDelete=isOwner()&&Number(user.id)!==Number(me.id);
-          const created=user.created_at?new Date(user.created_at).toLocaleString('zh-TW',{hour12:false}):'—';
-          tr.innerHTML=`<td><div class="person"><span class="avatar" aria-hidden="true">${initial}</span><div>
-              <div class="person-name">${esc(name)}</div>
-              <div class="person-id">${esc(user.username)}</div>
-            </div></div></td>
-            <td><span class="badge ${esc(user.role)}">${esc(roleNames[user.role]||user.role)}</span></td>
-            <td><span class="badge ${user.disabled?'off':'active'}">${user.disabled?'停用':'啟用'}</span></td>
-            <td><span class="badge group">${esc(groupNames[user.role]||'—')}</span></td>
-            <td>${esc(created)}</td>
+          const canDisable=isOwner()&&Number(user.id)!==Number(me.id);
+          const canDelete=canDisable;
+          tr.innerHTML=`<td><div class="person"><span class="avatar" aria-hidden="true">${initial}</span>
+              <div class="person-name">${esc(user.username)}</div>
+            </div></td>
+            <td>${esc(name)}</td>
+            <td><span class="badge ${esc(user.role)}">${esc(roleNames[user.role]||user.role)}</span>
+              <span class="badge ${user.disabled?'off':'active'}" style="margin-left:6px">${user.disabled?'停用':'啟用'}</span></td>
+            <td>${esc(formatTime(user.last_login_at))}</td>
             <td><div class="row-actions">
-              ${canEdit?`<button class="button light small" type="button" data-edit-user="${Number(user.id)}">編輯</button>`:''}
-              ${canDelete?`<button class="button danger small" type="button" data-delete-user="${Number(user.id)}">刪除</button>`:''}
+              ${canEdit?`<button class="button link small" type="button" data-edit-user="${Number(user.id)}">編輯</button>`:''}
+              ${canDisable?`<button class="button link small" type="button" data-toggle-user="${Number(user.id)}">${user.disabled?'啟用':'停用'}</button>`:''}
+              ${canDelete?`<button class="button link danger small" type="button" data-delete-user="${Number(user.id)}">刪除</button>`:''}
             </div></td>`;
           usersRows.append(tr);
         }
@@ -897,6 +963,21 @@
           if(user)openUserModal(user);
           return;
         }
+        const toggleBtn=event.target.closest('[data-toggle-user]');
+        if(toggleBtn){
+          const user=allUsers.find(row=>Number(row.id)===Number(toggleBtn.dataset.toggleUser));
+          if(!user)return;
+          (async()=>{
+            const nextDisabled=!user.disabled;
+            if(!confirm(`確定${nextDisabled?'停用':'啟用'}帳號「${user.username}」？`))return;
+            try{
+              await api(`/api/users/${user.id}`,{method:'PATCH',body:JSON.stringify({disabled:nextDisabled})});
+              tell(nextDisabled?'帳號已停用。':'帳號已啟用。');
+              await loadUsers();
+            }catch(error){tell(error.message,true)}
+          })();
+          return;
+        }
         const deleteBtn=event.target.closest('[data-delete-user]');
         if(!deleteBtn)return;
         const user=allUsers.find(row=>Number(row.id)===Number(deleteBtn.dataset.deleteUser));
@@ -1003,10 +1084,9 @@
       let searchTimer,usersSearchTimer,menusSearchTimer;
       document.querySelector('#search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>load().catch(error=>tell(error.message,true)),250)});
       document.querySelector('#status-filter').addEventListener('change',()=>load().catch(error=>tell(error.message,true)));
-      document.querySelector('#users-search').addEventListener('input',()=>{clearTimeout(usersSearchTimer);usersSearchTimer=setTimeout(()=>loadUsers().catch(error=>tell(error.message,true)),250)});
-      document.querySelector('#users-role-filter').addEventListener('change',()=>renderUsers());
-      document.querySelector('#users-group-filter').addEventListener('change',()=>renderUsers());
-      document.querySelector('#users-status-filter').addEventListener('change',()=>renderUsers());
+      document.querySelector('#users-search').addEventListener('input',()=>{clearTimeout(usersSearchTimer);usersSearchTimer=setTimeout(()=>{usersPage=1;loadUsers().catch(error=>tell(error.message,true))},250)});
+      document.querySelector('#users-role-filter').addEventListener('change',()=>{usersPage=1;renderUsers()});
+      document.querySelector('#users-status-filter').addEventListener('change',()=>{usersPage=1;renderUsers()});
       document.querySelector('#menus-search').addEventListener('input',()=>{clearTimeout(menusSearchTimer);menusSearchTimer=setTimeout(()=>renderMenus(),200)});
 
       if(!API_BASE||API_BASE==='__API_BASE__'||API_BASE==='__CURSOR_APP_ORIGIN__'){
