@@ -50,15 +50,28 @@
     .login-card .button{width:100%;margin-top:8px;min-height:48px}
 
     /* App shell */
-    .shell{min-height:100vh}.bar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,4vw,48px)}
-    .bar-nav{display:flex;align-items:center;gap:8px}
-    .tab{border:0;background:transparent;color:var(--muted);font-weight:750;padding:10px 14px;border-radius:999px}
-    .tab.active{background:#e8f6f5;color:#0b6f78}
+    .shell{min-height:100vh;display:flex;flex-direction:column}
+    .bar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,3vw,28px);flex-shrink:0}
     .bar-right{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.86rem}
     .avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#e6f6f5;color:#087d87;font-weight:800;font-family:var(--display)}
     .role-pill{font-size:.72rem;font-weight:800;padding:4px 8px;border-radius:999px;background:#eef2f6;color:#516172}
     .role-pill.owner{background:#fff1d8;color:#9a6814}
-    .page{width:min(1180px,calc(100% - 32px));margin:28px auto 70px}
+    .workspace{flex:1;display:grid;grid-template-columns:248px minmax(0,1fr);min-height:0}
+    .sidebar{background:#0a1b33;color:#c5d4e0;padding:18px 12px 28px;border-right:1px solid #13294a;overflow:auto}
+    .sidebar-label{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6f879c;padding:0 10px 12px}
+    .tree-nav{display:grid;gap:4px}
+    .tree-group{margin-top:8px}
+    .tree-group-title{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:#9eb2c4;font:inherit;font-weight:750;font-size:.78rem;letter-spacing:.04em;padding:8px 10px;border-radius:8px;text-align:left}
+    .tree-group-title:hover{background:#143055;color:#e8f0f6}
+    .tree-group-title .chev{width:14px;opacity:.7;transition:transform .15s ease}
+    .tree-group.collapsed .chev{transform:rotate(-90deg)}
+    .tree-group.collapsed .tree-children{display:none}
+    .tree-children{display:grid;gap:2px;padding:2px 0 4px 8px}
+    .tree-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:#d5e2ec;font:inherit;font-weight:650;font-size:.9rem;padding:9px 12px;border-radius:8px;text-align:left}
+    .tree-item:hover{background:#143055;color:#fff}
+    .tree-item.active{background:#00aeb022;color:#7fe0e1;box-shadow:inset 3px 0 0 var(--teal)}
+    .tree-item .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55;flex-shrink:0}
+    .page{padding:24px clamp(16px,3vw,36px) 64px;overflow:auto;min-width:0}
     .hero-strip{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-bottom:22px;align-items:stretch}
     .hero-copy{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 8px 30px #13264b08}
     .hero-copy h1{margin:8px 0 8px;font-family:var(--display);font-size:clamp(1.7rem,3vw,2.3rem);color:var(--navy);letter-spacing:-.03em}
@@ -118,16 +131,26 @@
     .modal-foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:14px 22px;display:flex;justify-content:space-between;gap:10px}
     .detail-meta{color:var(--muted);font-size:.8rem;margin-bottom:12px}
 
+    .menus-table{min-width:780px}
+    .menu-key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;color:#516172}
+    .checkboxes{display:flex;gap:14px;flex-wrap:wrap;padding-top:4px}
+    .checkboxes label{display:flex;align-items:center;gap:6px;font-weight:500}
+    .checkboxes input{width:auto}
+
     @media(max-width:900px){
       .login-screen{grid-template-columns:1fr}
       .login-visual{min-height:220px}
       .hero-strip{grid-template-columns:1fr}
       .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .workspace{grid-template-columns:1fr}
+      .sidebar{border-right:0;border-bottom:1px solid #13294a;padding-bottom:14px}
+      .tree-nav{display:flex;flex-wrap:wrap;gap:6px}
+      .tree-group{margin:0;width:100%}
+      .tree-children{padding-left:0;display:flex;flex-wrap:wrap;gap:4px}
+      .tree-group.collapsed .tree-children{display:none}
     }
     @media(max-width:560px){
       .bar{height:auto;padding:12px 14px;flex-wrap:wrap}
-      .bar-nav{order:3;width:100%}
-      .tab{flex:1;text-align:center}
       .form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}
       .title-row .button{width:100%}
     }
@@ -160,10 +183,6 @@
   <div class="shell hide" id="app">
     <header class="bar">
       <a class="brand" href="index.html">North<b>Go</b></a>
-      <nav class="bar-nav" aria-label="後台分頁">
-        <button type="button" class="tab active" data-tab="enquiries">詢問案件</button>
-        <button type="button" class="tab" data-tab="users">帳號管理</button>
-      </nav>
       <div class="bar-right">
         <span id="user-label">管理者</span>
         <span class="role-pill" id="role-pill">editor</span>
@@ -172,6 +191,11 @@
       </div>
     </header>
 
+    <div class="workspace">
+    <aside class="sidebar" aria-label="後台導覽">
+      <div class="sidebar-label">選單</div>
+      <nav class="tree-nav" id="tree-nav"></nav>
+    </aside>
     <main class="page">
       <section id="panel-enquiries">
         <div class="hero-strip">
@@ -272,7 +296,46 @@
           </div>
         </section>
       </section>
+
+      <section id="panel-menus" class="hide">
+        <div class="hero-strip">
+          <div class="hero-copy">
+            <span class="eyebrow">System settings</span>
+            <h1>選單管理</h1>
+            <p>維護左側樹狀導覽；依角色顯示，變更會寫入 Cloudflare D1。</p>
+          </div>
+          <div class="hero-photo" aria-hidden="true"><img src="admin/img/team-collab.jpg" alt="" width="700" height="400"></div>
+        </div>
+        <div class="title-row"><div></div><button class="button" id="add-menu" type="button">＋ 新增選單</button></div>
+        <section class="panel">
+          <div class="users-toolbar">
+            <div class="filters">
+              <input id="menus-search" type="search" placeholder="搜尋標題或 key" aria-label="搜尋選單">
+            </div>
+            <button class="button light small" id="refresh-menus" type="button">重新整理</button>
+          </div>
+          <div class="table-wrap">
+            <table class="menus-table">
+              <thead>
+                <tr>
+                  <th>標題</th>
+                  <th>Key</th>
+                  <th>類型</th>
+                  <th>Panel</th>
+                  <th>角色</th>
+                  <th>排序</th>
+                  <th>狀態</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="menus-rows"></tbody>
+            </table>
+            <div class="empty hide" id="menus-empty">目前沒有選單資料。</div>
+          </div>
+        </section>
+      </section>
     </main>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -337,8 +400,49 @@
     </form>
   </div>
 
+  <div class="modal-backdrop" id="menu-modal" role="dialog" aria-modal="true" aria-labelledby="menu-modal-title">
+    <form class="modal narrow" id="menu-form">
+      <div class="modal-head"><h2 id="menu-modal-title">新增選單</h2><button class="icon-button" type="button" id="close-menu-modal" aria-label="關閉">×</button></div>
+      <div class="modal-body">
+        <p class="detail-meta" id="menu-modal-sub">建立左側導覽項目或群組。</p>
+        <div class="field" id="menu-key-wrap"><label for="menu-key">Key *</label><input id="menu-key" name="key" maxlength="40" placeholder="例如 reports" autocomplete="off"></div>
+        <div class="field"><label for="menu-title">標題 *</label><input id="menu-title" name="title" maxlength="80" required></div>
+        <div class="field"><label for="menu-kind">類型</label>
+          <select id="menu-kind" name="kind"><option value="item">功能項目</option><option value="group">群組</option></select>
+        </div>
+        <div class="field" id="menu-panel-wrap"><label for="menu-panel">Panel</label>
+          <select id="menu-panel" name="panel">
+            <option value="enquiries">enquiries（詢問案件）</option>
+            <option value="users">users（帳號管理）</option>
+            <option value="menus">menus（選單管理）</option>
+            <option value="custom">custom（預留）</option>
+          </select>
+        </div>
+        <div class="field"><label for="menu-parent">上層群組</label>
+          <select id="menu-parent" name="parent_id"><option value="">（頂層）</option></select>
+        </div>
+        <div class="field"><label for="menu-sort">排序</label><input id="menu-sort" name="sort_order" type="number" value="100"></div>
+        <div class="field"><label>可見角色</label>
+          <div class="checkboxes">
+            <label><input type="checkbox" name="roles" value="owner" checked> 擁有者</label>
+            <label><input type="checkbox" name="roles" value="editor" checked> 編輯者</label>
+          </div>
+        </div>
+        <div class="field" id="menu-enabled-wrap"><label><input type="checkbox" id="menu-enabled" name="enabled" checked> 啟用此選單</label></div>
+        <div class="error-text" id="menu-form-error" role="alert"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="button danger hide" id="delete-menu" type="button">刪除</button>
+        <div style="margin-left:auto;display:flex;gap:9px">
+          <button class="button light" type="button" id="cancel-menu-modal">取消</button>
+          <button class="button" type="submit">儲存</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
-  <script src="api-config.js?v=20261129users3"></script>
+  <script src="api-config.js?v=20261129menus1"></script>
   <script>
     (()=>{
       const API_BASE=(location.hostname==='ymonsterb-hash.github.io'
@@ -358,20 +462,28 @@
       const userForm=document.querySelector('#user-form');
       const usersRows=document.querySelector('#users-rows');
       const usersEmpty=document.querySelector('#users-empty');
+      const menusRows=document.querySelector('#menus-rows');
+      const menusEmpty=document.querySelector('#menus-empty');
+      const menuModal=document.querySelector('#menu-modal');
+      const menuForm=document.querySelector('#menu-form');
+      const treeNav=document.querySelector('#tree-nav');
       let token=sessionStorage.getItem(tokenKey)||'';
       let editingId=null;
       let editingUserId=null;
+      let editingMenuId=null;
       let allItems=[];
       let allUsers=[];
-      let usersSupported=false;
+      let allMenus=[];
+      let navTree=[];
+      let currentPanel='enquiries';
       let me={username:'',role:'',display_name:''};
       const statusNames={new:'待處理',in_progress:'處理中',completed:'已完成',archived:'封存'};
       const roleNames={owner:'擁有者',editor:'編輯者'};
       const groupNames={owner:'管理群',editor:'編輯群'};
       const groupKeys={owner:'owners',editor:'editors'};
+      const kindNames={group:'群組',item:'功能'};
       const esc=value=>String(value??'').replace(/[&<>"']/gu,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
       const isOwner=()=>me.role==='owner';
-      const usersTabButton=document.querySelector('[data-tab="users"]');
       const rolePill=document.querySelector('#role-pill');
 
       function tell(message,isError=false){
@@ -393,24 +505,66 @@
         return data;
       }
 
-      function setUsersAvailability(enabled){
-        usersSupported=enabled;
-        usersTabButton.classList.toggle('hide',!enabled);
-        document.querySelector('#panel-users').classList.toggle('hide',!enabled);
-        rolePill.classList.toggle('hide',!enabled||!me.role);
-        if(!enabled && document.querySelector('[data-tab="users"].active')){
-          switchTab('enquiries');
+      function fallbackNavTree(){
+        const biz={id:'biz',key:'biz',title:'業務管理',kind:'group',children:[
+          {id:'enquiries',key:'enquiries',title:'詢問案件',kind:'item',panel:'enquiries',children:[]},
+          {id:'users',key:'users',title:'帳號管理',kind:'item',panel:'users',children:[]}
+        ]};
+        if(isOwner()){
+          return [biz,{id:'system',key:'system',title:'系統設定',kind:'group',children:[
+            {id:'menus',key:'menus',title:'選單管理',kind:'item',panel:'menus',children:[]}
+          ]}];
+        }
+        return [biz];
+      }
+
+      function renderTree(){
+        treeNav.replaceChildren();
+        const tree=navTree.length?navTree:fallbackNavTree();
+        for(const node of tree){
+          if(node.kind==='group'){
+            const group=document.createElement('div');
+            group.className='tree-group';
+            group.dataset.key=node.key||'';
+            const title=document.createElement('button');
+            title.type='button';
+            title.className='tree-group-title';
+            title.innerHTML=`<span class="chev" aria-hidden="true">▾</span><span>${esc(node.title)}</span>`;
+            title.addEventListener('click',()=>group.classList.toggle('collapsed'));
+            const children=document.createElement('div');
+            children.className='tree-children';
+            for(const child of (node.children||[])){
+              if(child.kind!=='item'||!child.panel)continue;
+              const btn=document.createElement('button');
+              btn.type='button';
+              btn.className='tree-item'+(currentPanel===child.panel?' active':'');
+              btn.dataset.panel=child.panel;
+              btn.innerHTML=`<span class="dot" aria-hidden="true"></span><span>${esc(child.title)}</span>`;
+              btn.addEventListener('click',()=>switchPanel(child.panel));
+              children.append(btn);
+            }
+            group.append(title,children);
+            treeNav.append(group);
+          }else if(node.kind==='item'&&node.panel){
+            const btn=document.createElement('button');
+            btn.type='button';
+            btn.className='tree-item'+(currentPanel===node.panel?' active':'');
+            btn.dataset.panel=node.panel;
+            btn.innerHTML=`<span class="dot" aria-hidden="true"></span><span>${esc(node.title)}</span>`;
+            btn.addEventListener('click',()=>switchPanel(node.panel));
+            treeNav.append(btn);
+          }
         }
       }
 
-      async function detectUsersSupport(){
-        const headers=new Headers();
-        if(token)headers.set('Authorization',`Bearer ${token}`);
-        const response=await fetch(`${API_BASE}/api/users?q=`,{headers});
-        if(response.ok)return true;
-        const payload=await response.json().catch(()=>({}));
-        if(response.status===404||payload?.error==='找不到 API 路徑。')return false;
-        throw new Error(payload.error||'讀取帳號功能失敗。');
+      async function loadNav(){
+        try{
+          const data=await api('/api/menus/nav');
+          navTree=data.tree||[];
+        }catch{
+          navTree=fallbackNavTree();
+        }
+        renderTree();
       }
 
       function showApp(user){
@@ -428,16 +582,23 @@
         rolePill.classList.toggle('hide',!me.role);
         document.querySelector('#user-avatar').textContent=(me.display_name||'N').slice(0,1).toUpperCase();
         document.querySelector('#add-user').classList.toggle('hide',!isOwner());
+        document.querySelector('#add-menu').classList.toggle('hide',!isOwner());
       }
 
       function showLogin(){app.classList.add('hide');loginScreen.classList.remove('hide')}
 
-      function switchTab(name){
-        document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===name));
-        if(name==='users'&&!usersSupported){name='enquiries'}
+      function switchPanel(name){
+        const allowed=['enquiries','users','menus'];
+        if(!allowed.includes(name))name='enquiries';
+        if(name==='menus'&&!isOwner())name='enquiries';
+        currentPanel=name;
         document.querySelector('#panel-enquiries').classList.toggle('hide',name!=='enquiries');
         document.querySelector('#panel-users').classList.toggle('hide',name!=='users');
+        document.querySelector('#panel-menus').classList.toggle('hide',name!=='menus');
+        treeNav.querySelectorAll('.tree-item').forEach(btn=>btn.classList.toggle('active',btn.dataset.panel===name));
         if(name==='users')loadUsers().catch(error=>tell(error.message,true));
+        if(name==='menus')loadMenus().catch(error=>tell(error.message,true));
+        if(name==='enquiries')load().catch(error=>tell(error.message,true));
       }
 
       async function load(){
@@ -570,6 +731,103 @@
       }
       function closeUserModal(){userModal.classList.remove('open');editingUserId=null}
 
+      async function loadMenus(){
+        if(!isOwner())throw new Error('僅擁有者可管理選單。');
+        const data=await api('/api/menus');
+        allMenus=data.items||[];
+        renderMenus();
+        await loadNav();
+      }
+
+      function filteredMenus(){
+        const q=document.querySelector('#menus-search').value.trim().toLowerCase();
+        if(!q)return allMenus;
+        return allMenus.filter(menu=>String(menu.title||'').toLowerCase().includes(q)||String(menu.key||'').toLowerCase().includes(q));
+      }
+
+      function menuDepthLabel(menu){
+        if(menu.parent_id==null)return menu.title;
+        const parent=allMenus.find(row=>Number(row.id)===Number(menu.parent_id));
+        return parent?`${parent.title} / ${menu.title}`:menu.title;
+      }
+
+      function renderMenus(){
+        menusRows.replaceChildren();
+        const list=filteredMenus();
+        menusEmpty.classList.toggle('hide',list.length>0);
+        for(const menu of list){
+          const tr=document.createElement('tr');
+          const roles=(menu.roles||[]).map(role=>roleNames[role]||role).join('、')||'—';
+          tr.innerHTML=`<td><span class="company">${esc(menuDepthLabel(menu))}</span></td>
+            <td><span class="menu-key">${esc(menu.key)}</span></td>
+            <td><span class="badge group">${esc(kindNames[menu.kind]||menu.kind)}</span></td>
+            <td>${esc(menu.panel||'—')}</td>
+            <td>${esc(roles)}</td>
+            <td>${esc(menu.sort_order)}</td>
+            <td><span class="badge ${menu.enabled?'active':'off'}">${menu.enabled?'啟用':'停用'}</span></td>
+            <td><div class="row-actions">
+              <button class="button light small" type="button" data-edit-menu="${Number(menu.id)}">編輯</button>
+              <button class="button danger small" type="button" data-delete-menu="${Number(menu.id)}">刪除</button>
+            </div></td>`;
+          menusRows.append(tr);
+        }
+      }
+
+      function fillParentOptions(excludeId=null){
+        const select=document.querySelector('#menu-parent');
+        select.replaceChildren();
+        const root=document.createElement('option');
+        root.value='';
+        root.textContent='（頂層）';
+        select.append(root);
+        for(const menu of allMenus.filter(row=>row.kind==='group'&&Number(row.id)!==Number(excludeId))){
+          const option=document.createElement('option');
+          option.value=String(menu.id);
+          option.textContent=menu.title;
+          select.append(option);
+        }
+      }
+
+      function syncMenuKindFields(){
+        const isGroup=document.querySelector('#menu-kind').value==='group';
+        document.querySelector('#menu-panel-wrap').classList.toggle('hide',isGroup);
+      }
+
+      function openMenuModal(menu=null){
+        editingMenuId=menu?Number(menu.id):null;
+        menuForm.reset();
+        document.querySelector('#menu-form-error').textContent='';
+        const creating=!menu;
+        document.querySelector('#menu-modal-title').textContent=creating?'新增選單':'編輯選單';
+        document.querySelector('#menu-modal-sub').textContent=creating?'新增後會立即反映在左側導覽。':'更新標題、角色可見性或排序。';
+        document.querySelector('#menu-key-wrap').classList.toggle('hide',!creating);
+        document.querySelector('#menu-key').required=creating;
+        document.querySelector('#delete-menu').classList.toggle('hide',creating);
+        fillParentOptions(editingMenuId);
+        if(menu){
+          document.querySelector('#menu-key').value=menu.key||'';
+          document.querySelector('#menu-title').value=menu.title||'';
+          document.querySelector('#menu-kind').value=menu.kind||'item';
+          document.querySelector('#menu-panel').value=menu.panel||'custom';
+          document.querySelector('#menu-parent').value=menu.parent_id==null?'':String(menu.parent_id);
+          document.querySelector('#menu-sort').value=String(menu.sort_order??100);
+          document.querySelector('#menu-enabled').checked=Boolean(menu.enabled);
+          menuForm.querySelectorAll('input[name="roles"]').forEach(input=>{
+            input.checked=(menu.roles||[]).includes(input.value);
+          });
+        }else{
+          document.querySelector('#menu-kind').value='item';
+          document.querySelector('#menu-panel').value='custom';
+          document.querySelector('#menu-sort').value='100';
+          document.querySelector('#menu-enabled').checked=true;
+          menuForm.querySelectorAll('input[name="roles"]').forEach(input=>input.checked=true);
+        }
+        syncMenuKindFields();
+        menuModal.classList.add('open');
+        (creating?document.querySelector('#menu-key'):document.querySelector('#menu-title')).focus();
+      }
+      function closeMenuModal(){menuModal.classList.remove('open');editingMenuId=null}
+
       async function logout(callApi=true){
         const old=token;token='';sessionStorage.removeItem(tokenKey);showLogin();
         if(callApi&&old){try{await fetch(`${API_BASE}/api/logout`,{method:'POST',headers:{Authorization:`Bearer ${old}`}})}catch{}}
@@ -585,27 +843,28 @@
           token=result.token;sessionStorage.setItem(tokenKey,token);
           loginForm.elements.password.value='';
           showApp(result);
-          setUsersAvailability(await detectUsersSupport().catch(error=>{
-            if(error.message==='讀取帳號功能失敗。')throw error;
-            return false;
-          }));
-          switchTab('enquiries');
-          await load();
+          await loadNav();
+          switchPanel('enquiries');
         }catch(error){loginError.textContent=error.message}
       });
 
-      document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>switchTab(tab.dataset.tab)));
       document.querySelector('#logout').addEventListener('click',()=>logout());
       document.querySelector('#refresh').addEventListener('click',()=>load().catch(error=>tell(error.message,true)));
       document.querySelector('#refresh-users').addEventListener('click',()=>loadUsers().catch(error=>tell(error.message,true)));
+      document.querySelector('#refresh-menus').addEventListener('click',()=>loadMenus().catch(error=>tell(error.message,true)));
       document.querySelector('#add-inquiry').addEventListener('click',()=>openModal());
       document.querySelector('#add-user').addEventListener('click',()=>openUserModal());
+      document.querySelector('#add-menu').addEventListener('click',()=>openMenuModal());
       document.querySelector('#close-modal').addEventListener('click',closeModal);
       document.querySelector('#cancel-modal').addEventListener('click',closeModal);
       document.querySelector('#close-user-modal').addEventListener('click',closeUserModal);
       document.querySelector('#cancel-user-modal').addEventListener('click',closeUserModal);
+      document.querySelector('#close-menu-modal').addEventListener('click',closeMenuModal);
+      document.querySelector('#cancel-menu-modal').addEventListener('click',closeMenuModal);
+      document.querySelector('#menu-kind').addEventListener('change',syncMenuKindFields);
       modal.addEventListener('click',event=>{if(event.target===modal)closeModal()});
       userModal.addEventListener('click',event=>{if(event.target===userModal)closeUserModal()});
+      menuModal.addEventListener('click',event=>{if(event.target===menuModal)closeMenuModal()});
 
       rows.addEventListener('click',event=>{
         const button=event.target.closest('[data-open-id]');
@@ -684,23 +943,80 @@
         catch(error){document.querySelector('#user-form-error').textContent=error.message}
       });
 
-      let searchTimer,usersSearchTimer;
+      menusRows.addEventListener('click',event=>{
+        const editBtn=event.target.closest('[data-edit-menu]');
+        if(editBtn){
+          const menu=allMenus.find(row=>Number(row.id)===Number(editBtn.dataset.editMenu));
+          if(menu)openMenuModal(menu);
+          return;
+        }
+        const deleteBtn=event.target.closest('[data-delete-menu]');
+        if(!deleteBtn)return;
+        const menu=allMenus.find(row=>Number(row.id)===Number(deleteBtn.dataset.deleteMenu));
+        if(!menu)return;
+        (async()=>{
+          if(!confirm(`確定刪除選單「${menu.title}」？`))return;
+          try{
+            await api(`/api/menus/${menu.id}`,{method:'DELETE'});
+            tell('選單已刪除。');
+            await loadMenus();
+          }catch(error){tell(error.message,true)}
+        })();
+      });
+      menuForm.addEventListener('submit',async event=>{
+        event.preventDefault();
+        document.querySelector('#menu-form-error').textContent='';
+        const roles=[...menuForm.querySelectorAll('input[name="roles"]:checked')].map(input=>input.value);
+        if(!roles.length){
+          document.querySelector('#menu-form-error').textContent='請至少選擇一個可見角色。';
+          return;
+        }
+        try{
+          const kind=menuForm.elements.kind.value;
+          const payload={
+            title:menuForm.elements.title.value.trim(),
+            kind,
+            panel:kind==='group'?'':menuForm.elements.panel.value,
+            parent_id:menuForm.elements.parent_id.value||null,
+            sort_order:Number(menuForm.elements.sort_order.value||0),
+            roles,
+            enabled:document.querySelector('#menu-enabled').checked
+          };
+          if(editingMenuId){
+            await api(`/api/menus/${editingMenuId}`,{method:'PATCH',body:JSON.stringify(payload)});
+            tell('選單已更新。');
+          }else{
+            payload.key=menuForm.elements.key.value.trim();
+            await api('/api/menus',{method:'POST',body:JSON.stringify(payload)});
+            tell('已新增選單。');
+          }
+          closeMenuModal();
+          await loadMenus();
+        }catch(error){document.querySelector('#menu-form-error').textContent=error.message}
+      });
+      document.querySelector('#delete-menu').addEventListener('click',async()=>{
+        if(!editingMenuId||!confirm('確定刪除此選單？'))return;
+        try{await api(`/api/menus/${editingMenuId}`,{method:'DELETE'});closeMenuModal();tell('選單已刪除。');await loadMenus()}
+        catch(error){document.querySelector('#menu-form-error').textContent=error.message}
+      });
+
+      let searchTimer,usersSearchTimer,menusSearchTimer;
       document.querySelector('#search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>load().catch(error=>tell(error.message,true)),250)});
       document.querySelector('#status-filter').addEventListener('change',()=>load().catch(error=>tell(error.message,true)));
       document.querySelector('#users-search').addEventListener('input',()=>{clearTimeout(usersSearchTimer);usersSearchTimer=setTimeout(()=>loadUsers().catch(error=>tell(error.message,true)),250)});
       document.querySelector('#users-role-filter').addEventListener('change',()=>renderUsers());
       document.querySelector('#users-group-filter').addEventListener('change',()=>renderUsers());
       document.querySelector('#users-status-filter').addEventListener('change',()=>renderUsers());
+      document.querySelector('#menus-search').addEventListener('input',()=>{clearTimeout(menusSearchTimer);menusSearchTimer=setTimeout(()=>renderMenus(),200)});
 
-      setUsersAvailability(false);
       if(!API_BASE||API_BASE==='__API_BASE__'||API_BASE==='__CURSOR_APP_ORIGIN__'){
         loginError.textContent='後端網址尚未設定。';
         loginForm.querySelector('button').disabled=true;
       }else if(token){
         api('/api/me').then(async user=>{
           showApp(user);
-          setUsersAvailability(await detectUsersSupport().catch(()=>false));
-          return load();
+          await loadNav();
+          switchPanel('enquiries');
         }).catch(()=>logout(false));
       }
     })();

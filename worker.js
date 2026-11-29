@@ -313,6 +313,224 @@ function routeUserId(pathname) {
   return match ? Number(match[1]) : null;
 }
 
+function routeMenuId(pathname) {
+  const match = pathname.match(/^\/api\/menus\/(\d+)$/u);
+  return match ? Number(match[1]) : null;
+}
+
+function parseRoles(value) {
+  return String(value || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => ALLOWED_ROLES.has(part));
+}
+
+function rolesLabel(roles) {
+  const list = Array.isArray(roles) ? roles : parseRoles(roles);
+  return list.length ? list.join(",") : "owner,editor";
+}
+
+function publicMenu(row) {
+  return {
+    id: Number(row.id),
+    parent_id: row.parent_id == null ? null : Number(row.parent_id),
+    key: row.key,
+    title: row.title,
+    kind: row.kind,
+    panel: row.panel || "",
+    sort_order: Number(row.sort_order || 0),
+    roles: parseRoles(row.roles),
+    enabled: Boolean(Number(row.enabled)),
+    created_at: row.created_at,
+    updated_at: row.updated_at
+  };
+}
+
+function roleAllowed(row, role) {
+  return parseRoles(row.roles).includes(role);
+}
+
+function buildMenuTree(items) {
+  const byParent = new Map();
+  for (const item of items) {
+    const key = item.parent_id == null ? "root" : String(item.parent_id);
+    if (!byParent.has(key)) byParent.set(key, []);
+    byParent.get(key).push(item);
+  }
+  for (const list of byParent.values()) {
+    list.sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
+  }
+  function walk(parentId) {
+    const key = parentId == null ? "root" : String(parentId);
+    return (byParent.get(key) || []).map((item) => ({
+      ...item,
+      children: item.kind === "group" ? walk(item.id) : []
+    }));
+  }
+  return walk(null);
+}
+
+async function ensureAdminMenusSchema(env) {
+  if (!env.DB || ensureAdminMenusSchema.ready) return;
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS admin_menus (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      parent_id INTEGER REFERENCES admin_menus(id) ON DELETE CASCADE,
+      key TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      title TEXT NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'item' CHECK (kind IN ('group', 'item')),
+      panel TEXT NOT NULL DEFAULT '',
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      roles TEXT NOT NULL DEFAULT 'owner,editor',
+      enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    )
+  `).run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_admin_menus_parent ON admin_menus(parent_id)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_admin_menus_sort ON admin_menus(sort_order, id)").run();
+  ensureAdminMenusSchema.ready = true;
+}
+
+async function ensureBootstrapMenus(env) {
+  await ensureAdminMenusSchema(env);
+  const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM admin_menus").first();
+  if (Number(count?.total || 0) > 0) return;
+  const insert = async (parentId, key, title, kind, panel, sortOrder, roles) => {
+    const result = await env.DB.prepare(
+      `INSERT INTO admin_menus (parent_id, key, title, kind, panel, sort_order, roles, enabled)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 1)`
+    ).bind(parentId, key, title, kind, panel, sortOrder, roles).run();
+    return result.meta.last_row_id;
+  };
+  const bizId = await insert(null, "biz", "業務管理", "group", "", 10, "owner,editor");
+  await insert(bizId, "enquiries", "詢問案件", "item", "enquiries", 11, "owner,editor");
+  await insert(bizId, "users", "帳號管理", "item", "users", 12, "owner,editor");
+  const sysId = await insert(null, "system", "系統設定", "group", "", 20, "owner");
+  await insert(sysId, "menus", "選單管理", "item", "menus", 21, "owner");
+}
+
+async function listMenuRows(env) {
+  await ensureBootstrapMenus(env);
+  const rows = await env.DB.prepare(
+    `SELECT id, parent_id, key, title, kind, panel, sort_order, roles, enabled, created_at, updated_at
+     FROM admin_menus ORDER BY sort_order ASC, id ASC`
+  ).all();
+  return (rows.results || []).map(publicMenu);
+}
+
+async function navMenus(request, env, session) {
+  const items = (await listMenuRows(env)).filter((item) => item.enabled && roleAllowed(item, session.role));
+  return json(request, env, { tree: buildMenuTree(items), items });
+}
+
+async function listMenusAdmin(request, env, session) {
+  if (session.role !== "owner") {
+    return json(request, env, { error: "僅擁有者可管理選單。" }, 403);
+  }
+  const items = await listMenuRows(env);
+  return json(request, env, { items, tree: buildMenuTree(items) });
+}
+
+async function createMenu(request, env, session) {
+  if (session.role !== "owner") {
+    return json(request, env, { error: "僅擁有者可新增選單。" }, 403);
+  }
+  await ensureBootstrapMenus(env);
+  const body = await readJson(request);
+  if (!body) return json(request, env, { error: "請提供有效的 JSON 資料。" }, 400);
+  const key = typeof body.key === "string" ? body.key.trim() : "";
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  const kind = body.kind === "group" ? "group" : "item";
+  const panel = kind === "item" && typeof body.panel === "string" ? body.panel.trim().slice(0, 40) : "";
+  const sortOrder = Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 100;
+  const roles = rolesLabel(body.roles);
+  const enabled = body.disabled ? 0 : body.enabled === false ? 0 : 1;
+  let parentId = body.parent_id == null || body.parent_id === "" ? null : Number(body.parent_id);
+  if (!/^[A-Za-z0-9._-]{2,40}$/u.test(key)) {
+    return json(request, env, { error: "選單 key 需為 2–40 字元英數、點、底線或連字號。" }, 400);
+  }
+  if (!title || title.length > 80) {
+    return json(request, env, { error: "請輸入 1–80 字的選單標題。" }, 400);
+  }
+  if (kind === "item" && !panel) {
+    return json(request, env, { error: "功能選單需指定 panel。" }, 400);
+  }
+  if (parentId != null) {
+    if (!Number.isInteger(parentId)) return json(request, env, { error: "上層選單不正確。" }, 400);
+    const parent = await env.DB.prepare("SELECT * FROM admin_menus WHERE id = ?").bind(parentId).first();
+    if (!parent) return json(request, env, { error: "找不到上層選單。" }, 404);
+    if (parent.kind !== "group") return json(request, env, { error: "上層選單必須是群組。" }, 400);
+  }
+  try {
+    const result = await env.DB.prepare(
+      `INSERT INTO admin_menus (parent_id, key, title, kind, panel, sort_order, roles, enabled)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(parentId, key, title, kind, panel, sortOrder, roles, enabled).run();
+    const row = await env.DB.prepare("SELECT * FROM admin_menus WHERE id = ?").bind(result.meta.last_row_id).first();
+    return json(request, env, { ok: true, menu: publicMenu(row) }, 201);
+  } catch {
+    return json(request, env, { error: "選單 key 可能重複。" }, 409);
+  }
+}
+
+async function updateMenu(request, env, session, id) {
+  if (session.role !== "owner") {
+    return json(request, env, { error: "僅擁有者可更新選單。" }, 403);
+  }
+  await ensureBootstrapMenus(env);
+  const body = await readJson(request);
+  if (!body) return json(request, env, { error: "請提供有效的 JSON 資料。" }, 400);
+  const existing = await env.DB.prepare("SELECT * FROM admin_menus WHERE id = ?").bind(id).first();
+  if (!existing) return json(request, env, { error: "找不到此選單。" }, 404);
+  const title = body.title === undefined ? existing.title : String(body.title || "").trim();
+  const kind = body.kind === undefined ? existing.kind : (body.kind === "group" ? "group" : "item");
+  const panel = kind === "group" ? "" : (body.panel === undefined ? existing.panel : String(body.panel || "").trim().slice(0, 40));
+  const sortOrder = body.sort_order === undefined ? Number(existing.sort_order) : Number(body.sort_order);
+  const roles = body.roles === undefined ? existing.roles : rolesLabel(body.roles);
+  const enabled = body.enabled === undefined && body.disabled === undefined
+    ? Number(existing.enabled)
+    : (body.disabled ? 0 : body.enabled === false ? 0 : 1);
+  let parentId = body.parent_id === undefined
+    ? existing.parent_id
+    : (body.parent_id == null || body.parent_id === "" ? null : Number(body.parent_id));
+  if (!title || title.length > 80) return json(request, env, { error: "請輸入 1–80 字的選單標題。" }, 400);
+  if (kind === "item" && !panel) return json(request, env, { error: "功能選單需指定 panel。" }, 400);
+  if (!Number.isFinite(sortOrder)) return json(request, env, { error: "排序需為數字。" }, 400);
+  if (parentId != null) {
+    if (!Number.isInteger(parentId) || parentId === id) {
+      return json(request, env, { error: "上層選單不正確。" }, 400);
+    }
+    const parent = await env.DB.prepare("SELECT * FROM admin_menus WHERE id = ?").bind(parentId).first();
+    if (!parent) return json(request, env, { error: "找不到上層選單。" }, 404);
+    if (parent.kind !== "group") return json(request, env, { error: "上層選單必須是群組。" }, 400);
+  }
+  await env.DB.prepare(
+    `UPDATE admin_menus
+     SET parent_id = ?, title = ?, kind = ?, panel = ?, sort_order = ?, roles = ?, enabled = ?,
+         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+     WHERE id = ?`
+  ).bind(parentId, title, kind, panel, sortOrder, roles, enabled, id).run();
+  const row = await env.DB.prepare("SELECT * FROM admin_menus WHERE id = ?").bind(id).first();
+  return json(request, env, { ok: true, menu: publicMenu(row) });
+}
+
+async function deleteMenu(request, env, session, id) {
+  if (session.role !== "owner") {
+    return json(request, env, { error: "僅擁有者可刪除選單。" }, 403);
+  }
+  await ensureBootstrapMenus(env);
+  const existing = await env.DB.prepare("SELECT * FROM admin_menus WHERE id = ?").bind(id).first();
+  if (!existing) return json(request, env, { error: "找不到此選單。" }, 404);
+  const child = await env.DB.prepare("SELECT COUNT(*) AS total FROM admin_menus WHERE parent_id = ?").bind(id).first();
+  if (Number(child?.total || 0) > 0) {
+    return json(request, env, { error: "請先刪除子選單。" }, 400);
+  }
+  const result = await env.DB.prepare("DELETE FROM admin_menus WHERE id = ?").bind(id).run();
+  if (!result.meta.changes) return json(request, env, { error: "找不到此選單。" }, 404);
+  return json(request, env, { ok: true });
+}
+
 async function publicCreate(request, env) {
   const body = await readJson(request);
   if (!body) return json(request, env, { error: "請提供有效的 JSON 詢問資料。" }, 400);
@@ -334,6 +552,7 @@ async function adminLogin(request, env) {
     return json(request, env, { error: "管理登入尚未設定，請設定 Worker secrets 與 D1。" }, 503);
   }
   await ensureBootstrapOwner(env);
+  await ensureBootstrapMenus(env);
   const body = await readJson(request);
   if (!body || typeof body.username !== "string" || typeof body.password !== "string") {
     return json(request, env, { error: "請輸入帳號與密碼。" }, 400);
@@ -595,6 +814,7 @@ export default {
 <ul>
 <li>登入 API：<code>POST /api/login</code></li>
 <li>帳號管理：<code>/api/users</code></li>
+<li>選單／RBAC：<code>/api/menus</code></li>
 <li>公開詢問：<code>POST /api/inquiries/public</code></li>
 </ul></body></html>`;
       const headers = corsHeaders(request, env);
@@ -656,6 +876,27 @@ export default {
     if (userId && request.method === "DELETE") {
       try { return await deleteUser(request, env, session, userId); }
       catch { return json(request, env, { error: "刪除帳號失敗。" }, 500); }
+    }
+    if (path === "/api/menus/nav" && request.method === "GET") {
+      try { return await navMenus(request, env, session); }
+      catch { return json(request, env, { error: "讀取導覽選單失敗。" }, 500); }
+    }
+    if (path === "/api/menus" && request.method === "GET") {
+      try { return await listMenusAdmin(request, env, session); }
+      catch { return json(request, env, { error: "讀取選單列表失敗。" }, 500); }
+    }
+    if (path === "/api/menus" && request.method === "POST") {
+      try { return await createMenu(request, env, session); }
+      catch { return json(request, env, { error: "新增選單失敗。" }, 500); }
+    }
+    const menuId = routeMenuId(path);
+    if (menuId && request.method === "PATCH") {
+      try { return await updateMenu(request, env, session, menuId); }
+      catch { return json(request, env, { error: "更新選單失敗。" }, 500); }
+    }
+    if (menuId && request.method === "DELETE") {
+      try { return await deleteMenu(request, env, session, menuId); }
+      catch { return json(request, env, { error: "刪除選單失敗。" }, 500); }
     }
     if (path === "/api/inquiries" && request.method === "GET") {
       try { return await listInquiries(request, env); }
