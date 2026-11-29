@@ -84,13 +84,26 @@
     .row-actions{display:flex;gap:7px;white-space:nowrap}.empty{padding:30px 16px;text-align:center;color:var(--muted)}
     .footer-note{margin-top:14px;color:#8491a0;font-size:.79rem}
 
-    /* Users grid */
-    .users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:18px}
-    .user-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:linear-gradient(180deg,#fff,#f8fbfd);display:grid;gap:10px}
-    .user-card-top{display:flex;align-items:center;gap:12px}
-    .user-card h3{margin:0;font-size:1.02rem;color:var(--navy)}.user-card .meta{color:var(--muted);font-size:.8rem}
-    .badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:800}
-    .badge.owner{background:#fff1d8;color:#9a6814}.badge.editor{background:#e8f3fa;color:#2d6f98}.badge.off{background:#edf0f3;color:#667382}
+    /* Users table (teacher-like admin) */
+    .users-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line);background:#fbfcfd}
+    .users-toolbar .filters{flex:1}
+    .users-toolbar .filters input{width:min(260px,100%)}
+    .users-toolbar .filters select{min-width:120px}
+    .icon-reload{width:40px;height:40px;border:1px solid #d6e0e8;border-radius:8px;background:#fff;color:#516172;display:inline-grid;place-items:center}
+    .icon-reload:hover{background:#f5fafb;border-color:var(--teal);color:#0b6f78}
+    .users-table{min-width:960px}
+    .users-table .person{display:flex;align-items:center;gap:12px}
+    .users-table .person .avatar{width:34px;height:34px;font-size:.9rem}
+    .users-table .person-name{font-weight:750;color:var(--navy)}
+    .users-table .person-id{color:var(--muted);font-size:.8rem}
+    .badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.02em}
+    .badge.owner{background:#fff1d8;color:#9a6814}.badge.editor{background:#e8f3fa;color:#2d6f98}
+    .badge.active{background:#e4f5ef;color:#14715b}.badge.off{background:#edf0f3;color:#667382}
+    .badge.group{background:#f3eef8;color:#6b4f8a}
+    .action-icon{width:34px;height:34px;border:1px solid #d6e0e8;border-radius:8px;background:#fff;color:#516172;display:inline-grid;place-items:center;padding:0}
+    .action-icon:hover{background:#f5fafb;border-color:#b9c7d4}
+    .action-icon.danger{color:var(--red);border-color:#f0d2d2}
+    .action-icon.danger:hover{background:#fff5f5}
 
     .modal-backdrop{position:fixed;inset:0;background:#0e1f3380;display:none;place-items:center;padding:18px;z-index:30}
     .modal-backdrop.open{display:grid}
@@ -206,7 +219,7 @@
           <div class="hero-copy">
             <span class="eyebrow">Team access</span>
             <h1>帳號管理</h1>
-            <p>建立協作帳號、調整角色與停用狀態，讓多人共同維護後台。</p>
+            <p>以表格檢視成員、角色與狀態，並支援搜尋與篩選。</p>
           </div>
           <div class="hero-photo" aria-hidden="true"><img src="admin/img/team-collab.jpg" alt="" width="700" height="400"></div>
         </div>
@@ -220,14 +233,43 @@
           <button class="button hide" id="add-user" type="button">＋ 新增成員</button>
         </div>
         <section class="panel">
-          <div class="toolbar">
+          <div class="users-toolbar">
             <div class="filters">
-              <input id="users-search" type="search" placeholder="搜尋帳號或顯示名稱" aria-label="搜尋帳號">
+              <input id="users-search" type="search" placeholder="搜尋名稱或帳號" aria-label="搜尋帳號">
+              <select id="users-role-filter" aria-label="依角色篩選">
+                <option value="">全部角色</option>
+                <option value="owner">擁有者</option>
+                <option value="editor">編輯者</option>
+              </select>
+              <select id="users-group-filter" aria-label="依群組篩選">
+                <option value="">全部群組</option>
+                <option value="owners">管理群</option>
+                <option value="editors">編輯群</option>
+              </select>
+              <select id="users-status-filter" aria-label="依狀態篩選">
+                <option value="">全部狀態</option>
+                <option value="active">啟用</option>
+                <option value="disabled">停用</option>
+              </select>
             </div>
             <button class="button light small" id="refresh-users" type="button">重新整理</button>
           </div>
-          <div class="users-grid" id="users-grid"></div>
-          <div class="empty hide" id="users-empty">目前沒有帳號。</div>
+          <div class="table-wrap">
+            <table class="users-table">
+              <thead>
+                <tr>
+                  <th>名稱／帳號</th>
+                  <th>角色</th>
+                  <th>狀態</th>
+                  <th>群組</th>
+                  <th>建立時間</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="users-rows"></tbody>
+            </table>
+            <div class="empty hide" id="users-empty">目前沒有符合條件的帳號。</div>
+          </div>
         </section>
       </section>
     </main>
@@ -296,11 +338,11 @@
   </div>
 
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
-  <script src="api-config.js?v=20261129users2"></script>
+  <script src="api-config.js?v=20261129users3"></script>
   <script>
     (()=>{
       const API_BASE=(location.hostname==='ymonsterb-hash.github.io'
-        ? 'https://northgo-inquiry-crud.ballistic-mandible.workers.dev'
+        ? 'https://northgo-inquiry-crud.translucent-timpani.workers.dev'
         : (window.NORTHGO_API_BASE||location.origin)).replace(/\/$/u,'');
       const tokenKey='northgo.admin.token';
       const loginScreen=document.querySelector('#login-screen');
@@ -314,7 +356,7 @@
       const form=document.querySelector('#inquiry-form');
       const userModal=document.querySelector('#user-modal');
       const userForm=document.querySelector('#user-form');
-      const usersGrid=document.querySelector('#users-grid');
+      const usersRows=document.querySelector('#users-rows');
       const usersEmpty=document.querySelector('#users-empty');
       let token=sessionStorage.getItem(tokenKey)||'';
       let editingId=null;
@@ -325,6 +367,8 @@
       let me={username:'',role:'',display_name:''};
       const statusNames={new:'待處理',in_progress:'處理中',completed:'已完成',archived:'封存'};
       const roleNames={owner:'擁有者',editor:'編輯者'};
+      const groupNames={owner:'管理群',editor:'編輯群'};
+      const groupKeys={owner:'owners',editor:'editors'};
       const esc=value=>String(value??'').replace(/[&<>"']/gu,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
       const isOwner=()=>me.role==='owner';
       const usersTabButton=document.querySelector('[data-tab="users"]');
@@ -431,29 +475,50 @@
         const data=await api(`/api/users?q=${q}`);
         if(data.me)showApp(data.me);
         allUsers=data.items||[];
-        document.querySelector('#users-total').textContent=String(data.counts?.total||0);
-        document.querySelector('#users-owners').textContent=String(data.counts?.owners||0);
-        document.querySelector('#users-editors').textContent=String(data.counts?.editors||0);
-        document.querySelector('#users-disabled').textContent=String(data.counts?.disabled||0);
+        document.querySelector('#users-total').textContent=String(data.counts?.total||allUsers.length||0);
+        document.querySelector('#users-owners').textContent=String(data.counts?.owners||allUsers.filter(u=>u.role==='owner').length);
+        document.querySelector('#users-editors').textContent=String(data.counts?.editors||allUsers.filter(u=>u.role==='editor').length);
+        document.querySelector('#users-disabled').textContent=String(data.counts?.disabled||allUsers.filter(u=>u.disabled).length);
         renderUsers();
       }
 
+      function filteredUsers(){
+        const role=document.querySelector('#users-role-filter').value;
+        const group=document.querySelector('#users-group-filter').value;
+        const status=document.querySelector('#users-status-filter').value;
+        return allUsers.filter(user=>{
+          if(role&&user.role!==role)return false;
+          if(group&&groupKeys[user.role]!==group)return false;
+          if(status==='active'&&user.disabled)return false;
+          if(status==='disabled'&&!user.disabled)return false;
+          return true;
+        });
+      }
+
       function renderUsers(){
-        usersGrid.replaceChildren();
-        usersEmpty.classList.toggle('hide',allUsers.length>0);
-        for(const user of allUsers){
-          const card=document.createElement('article');
-          card.className='user-card';
-          const initial=esc((user.display_name||user.username||'?').slice(0,1).toUpperCase());
+        usersRows.replaceChildren();
+        const list=filteredUsers();
+        usersEmpty.classList.toggle('hide',list.length>0);
+        for(const user of list){
+          const tr=document.createElement('tr');
+          const name=user.display_name||user.username||'—';
+          const initial=esc(String(name).slice(0,1).toUpperCase());
           const canEdit=isOwner()||Number(user.id)===Number(me.id);
-          card.innerHTML=`<div class="user-card-top"><span class="avatar">${initial}</span><div>
-            <h3>${esc(user.display_name||user.username)}</h3>
-            <div class="meta">@${esc(user.username)}</div></div></div>
-            <div><span class="badge ${esc(user.role)}">${esc(roleNames[user.role]||user.role)}</span>
-            ${user.disabled?' <span class="badge off">已停用</span>':''}</div>
-            <div class="meta">建立：${esc(new Date(user.created_at).toLocaleString('zh-TW',{hour12:false}))}</div>
-            <div class="row-actions">${canEdit?`<button class="button light small" type="button" data-edit-user="${Number(user.id)}">編輯</button>`:''}</div>`;
-          usersGrid.append(card);
+          const canDelete=isOwner()&&Number(user.id)!==Number(me.id);
+          const created=user.created_at?new Date(user.created_at).toLocaleString('zh-TW',{hour12:false}):'—';
+          tr.innerHTML=`<td><div class="person"><span class="avatar" aria-hidden="true">${initial}</span><div>
+              <div class="person-name">${esc(name)}</div>
+              <div class="person-id">${esc(user.username)}</div>
+            </div></div></td>
+            <td><span class="badge ${esc(user.role)}">${esc(roleNames[user.role]||user.role)}</span></td>
+            <td><span class="badge ${user.disabled?'off':'active'}">${user.disabled?'停用':'啟用'}</span></td>
+            <td><span class="badge group">${esc(groupNames[user.role]||'—')}</span></td>
+            <td>${esc(created)}</td>
+            <td><div class="row-actions">
+              ${canEdit?`<button class="button light small" type="button" data-edit-user="${Number(user.id)}">編輯</button>`:''}
+              ${canDelete?`<button class="button danger small" type="button" data-delete-user="${Number(user.id)}">刪除</button>`:''}
+            </div></td>`;
+          usersRows.append(tr);
         }
       }
 
@@ -566,11 +631,25 @@
         catch(error){tell(error.message,true)}
       });
 
-      usersGrid.addEventListener('click',event=>{
-        const button=event.target.closest('[data-edit-user]');
-        if(!button)return;
-        const user=allUsers.find(row=>Number(row.id)===Number(button.dataset.editUser));
-        if(user)openUserModal(user);
+      usersRows.addEventListener('click',event=>{
+        const editBtn=event.target.closest('[data-edit-user]');
+        if(editBtn){
+          const user=allUsers.find(row=>Number(row.id)===Number(editBtn.dataset.editUser));
+          if(user)openUserModal(user);
+          return;
+        }
+        const deleteBtn=event.target.closest('[data-delete-user]');
+        if(!deleteBtn)return;
+        const user=allUsers.find(row=>Number(row.id)===Number(deleteBtn.dataset.deleteUser));
+        if(!user)return;
+        (async()=>{
+          if(!confirm(`確定刪除帳號「${user.username}」？刪除後無法復原。`))return;
+          try{
+            await api(`/api/users/${user.id}`,{method:'DELETE'});
+            tell('帳號已刪除。');
+            await loadUsers();
+          }catch(error){tell(error.message,true)}
+        })();
       });
       userForm.addEventListener('submit',async event=>{
         event.preventDefault();
@@ -609,6 +688,9 @@
       document.querySelector('#search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>load().catch(error=>tell(error.message,true)),250)});
       document.querySelector('#status-filter').addEventListener('change',()=>load().catch(error=>tell(error.message,true)));
       document.querySelector('#users-search').addEventListener('input',()=>{clearTimeout(usersSearchTimer);usersSearchTimer=setTimeout(()=>loadUsers().catch(error=>tell(error.message,true)),250)});
+      document.querySelector('#users-role-filter').addEventListener('change',()=>renderUsers());
+      document.querySelector('#users-group-filter').addEventListener('change',()=>renderUsers());
+      document.querySelector('#users-status-filter').addEventListener('change',()=>renderUsers());
 
       setUsersAvailability(false);
       if(!API_BASE||API_BASE==='__API_BASE__'||API_BASE==='__CURSOR_APP_ORIGIN__'){
