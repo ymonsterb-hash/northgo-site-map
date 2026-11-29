@@ -72,7 +72,7 @@ printf '%s\n' "$NEW" > VERSION
 # README bullet + section titles that carry the version
 if [[ -f README.md ]]; then
   sed -i -E "s/^(- 版本：\`)[0-9]+\.[0-9]+\.[0-9]+(\`)/\1${NEW}\2/" README.md
-  sed -i -E "s/^(## 客戶詢問管理（v)[0-9]+\.[0-9]+\.[0-9]+(）)/\1${NEW}\2/" README.md
+  sed -i -E "s/^(## 客戶詢問與多人後台（v)[0-9]+\.[0-9]+\.[0-9]+(）)/\1${NEW}\2/" README.md
 fi
 
 # Sitemap: hero pill + footer .version
