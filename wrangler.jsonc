@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "northgo-inquiries",
-      "database_id": "cb388a58-d8d8-4f6b-8a13-00763296b9d8",
+      "database_id": "5b031a2e-eed1-42e6-b6c4-ab6b2501877c",
       "migrations_dir": "d1/migrations"
     }
   ]
