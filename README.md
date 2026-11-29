@@ -3,7 +3,7 @@
 課堂作業：分析 Northgo 官方網站，整理成可搜尋、響應式 HTML 網站地圖。
 
 - 入口檔：`index.html`（可直接部署到 GitHub Pages 根目錄）
-- 版本：`1.2.6`
+- 版本：`1.2.7`
 - 網站內容核對日：2026-11-18
 - 來源：<https://www.northgo.com/>
 - `freight-logistics.html`：新增貨運物流專頁，包含響應式港口主視覺、海運／空運／陸運／報關、合作流程與出貨準備清單。
@@ -30,12 +30,14 @@
 
 選項：`minor`／`major`、`--dry-run`、`--no-push`。執行前需設定好 `origin` remote 與 GitHub 登入。
 
-## 客戶詢問與多人後台（v1.2.6）
+## 客戶詢問與多人後台（v1.2.7）
 
 前台貨運物流頁（`freight-logistics.html`）的詢問表單會送到 API；後台 `admin.html` 可：
 
+- **左側樹狀導覽**（依角色顯示；Cursor 風格群組／項目）
 - **客戶詢問 CRUD**（查看／新增／編輯／刪除、狀態更新）
 - **帳號管理 CRUD**（多人登入；角色 `owner` / `editor`）
+- **系統設定 → 選單管理**（owner 專用；選單 CRUD 寫入 D1 `admin_menus`，RBAC 控管可見性）
 
 ### 登入
 
