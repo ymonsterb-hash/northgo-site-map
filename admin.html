@@ -296,7 +296,7 @@
   </div>
 
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
-  <script src="api-config.js?v=20261129fix1"></script>
+  <script src="api-config.js?v=20261129fix2"></script>
   <script>
     (()=>{
       const API_BASE=(location.hostname==='ymonsterb-hash.github.io'
@@ -321,11 +321,14 @@
       let editingUserId=null;
       let allItems=[];
       let allUsers=[];
-      let me={username:'',role:'editor',display_name:''};
+      let usersSupported=false;
+      let me={username:'',role:'',display_name:''};
       const statusNames={new:'待處理',in_progress:'處理中',completed:'已完成',archived:'封存'};
       const roleNames={owner:'擁有者',editor:'編輯者'};
       const esc=value=>String(value??'').replace(/[&<>"']/gu,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
       const isOwner=()=>me.role==='owner';
+      const usersTabButton=document.querySelector('[data-tab="users"]');
+      const rolePill=document.querySelector('#role-pill');
 
       function tell(message,isError=false){
         notice.textContent=message;
@@ -346,19 +349,39 @@
         return data;
       }
 
+      function setUsersAvailability(enabled){
+        usersSupported=enabled;
+        usersTabButton.classList.toggle('hide',!enabled);
+        document.querySelector('#panel-users').classList.toggle('hide',!enabled);
+        rolePill.classList.toggle('hide',!enabled||!me.role);
+        if(!enabled && document.querySelector('[data-tab="users"].active')){
+          switchTab('enquiries');
+        }
+      }
+
+      async function detectUsersSupport(){
+        const headers=new Headers();
+        if(token)headers.set('Authorization',`Bearer ${token}`);
+        const response=await fetch(`${API_BASE}/api/users?q=`,{headers});
+        if(response.ok)return true;
+        const payload=await response.json().catch(()=>({}));
+        if(response.status===404||payload?.error==='找不到 API 路徑。')return false;
+        throw new Error(payload.error||'讀取帳號功能失敗。');
+      }
+
       function showApp(user){
         me={
           username:user.username||user.sub||'管理者',
-          role:user.role||'editor',
+          role:user.role||'',
           display_name:user.display_name||user.username||'管理者',
           id:user.id
         };
         loginScreen.classList.add('hide');
         app.classList.remove('hide');
         document.querySelector('#user-label').textContent=me.display_name;
-        const pill=document.querySelector('#role-pill');
-        pill.textContent=roleNames[me.role]||me.role;
-        pill.classList.toggle('owner',me.role==='owner');
+        rolePill.textContent=roleNames[me.role]||me.role||'';
+        rolePill.classList.toggle('owner',me.role==='owner');
+        rolePill.classList.toggle('hide',!me.role);
         document.querySelector('#user-avatar').textContent=(me.display_name||'N').slice(0,1).toUpperCase();
         document.querySelector('#add-user').classList.toggle('hide',!isOwner());
       }
@@ -367,6 +390,7 @@
 
       function switchTab(name){
         document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===name));
+        if(name==='users'&&!usersSupported){name='enquiries'}
         document.querySelector('#panel-enquiries').classList.toggle('hide',name!=='enquiries');
         document.querySelector('#panel-users').classList.toggle('hide',name!=='users');
         if(name==='users')loadUsers().catch(error=>tell(error.message,true));
@@ -496,6 +520,10 @@
           token=result.token;sessionStorage.setItem(tokenKey,token);
           loginForm.elements.password.value='';
           showApp(result);
+          setUsersAvailability(await detectUsersSupport().catch(error=>{
+            if(error.message==='讀取帳號功能失敗。')throw error;
+            return false;
+          }));
           switchTab('enquiries');
           await load();
         }catch(error){loginError.textContent=error.message}
@@ -582,11 +610,16 @@
       document.querySelector('#status-filter').addEventListener('change',()=>load().catch(error=>tell(error.message,true)));
       document.querySelector('#users-search').addEventListener('input',()=>{clearTimeout(usersSearchTimer);usersSearchTimer=setTimeout(()=>loadUsers().catch(error=>tell(error.message,true)),250)});
 
+      setUsersAvailability(false);
       if(!API_BASE||API_BASE==='__API_BASE__'||API_BASE==='__CURSOR_APP_ORIGIN__'){
         loginError.textContent='後端網址尚未設定。';
         loginForm.querySelector('button').disabled=true;
       }else if(token){
-        api('/api/me').then(user=>{showApp(user);return load()}).catch(()=>logout(false));
+        api('/api/me').then(async user=>{
+          showApp(user);
+          setUsersAvailability(await detectUsersSupport().catch(()=>false));
+          return load();
+        }).catch(()=>logout(false));
       }
     })();
   </script>
