@@ -170,6 +170,7 @@ function publicUser(row) {
     display_name: row.display_name || row.username,
     role: row.role,
     disabled: Boolean(Number(row.disabled)),
+    last_login_at: row.last_login_at || null,
     created_at: row.created_at,
     updated_at: row.updated_at
   };
@@ -192,6 +193,11 @@ async function ensureAdminUsersSchema(env) {
   await env.DB.prepare(
     "CREATE INDEX IF NOT EXISTS idx_admin_users_role ON admin_users(role)"
   ).run();
+  try {
+    await env.DB.prepare("ALTER TABLE admin_users ADD COLUMN last_login_at TEXT").run();
+  } catch {
+    /* column already exists */
+  }
   ensureAdminUsersSchema.ready = true;
 }
 
@@ -403,15 +409,49 @@ async function ensureBootstrapMenus(env) {
     ).bind(parentId, key, title, kind, panel, sortOrder, roles).run();
     return result.meta.last_row_id;
   };
-  const bizId = await insert(null, "biz", "業務管理", "group", "", 10, "owner,editor");
-  await insert(bizId, "enquiries", "詢問案件", "item", "enquiries", 11, "owner,editor");
-  await insert(bizId, "users", "帳號管理", "item", "users", 12, "owner,editor");
+  const contentId = await insert(null, "content", "內容管理", "group", "", 10, "owner,editor");
+  await insert(contentId, "enquiries", "詢問案件", "item", "enquiries", 11, "owner,editor");
+  await insert(contentId, "users", "使用者", "item", "users", 12, "owner,editor");
   const sysId = await insert(null, "system", "系統設定", "group", "", 20, "owner");
   await insert(sysId, "menus", "選單管理", "item", "menus", 21, "owner");
+  await insert(sysId, "roles", "角色權限", "item", "roles", 22, "owner");
+}
+
+async function ensureTeacherMenuLabels(env) {
+  await ensureBootstrapMenus(env);
+  const renames = [
+    ["biz", "內容管理"],
+    ["content", "內容管理"],
+    ["users", "使用者"],
+    ["enquiries", "詢問案件"],
+    ["system", "系統設定"],
+    ["menus", "選單管理"],
+    ["roles", "角色權限"]
+  ];
+  for (const [key, title] of renames) {
+    await env.DB.prepare(
+      "UPDATE admin_menus SET title = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE key = ?"
+    ).bind(title, key).run();
+  }
+  try {
+    await env.DB.prepare("UPDATE admin_menus SET key = 'content' WHERE key = 'biz'").run();
+  } catch {
+    /* key conflict if content already exists */
+  }
+  const roles = await env.DB.prepare("SELECT id FROM admin_menus WHERE key = 'roles' LIMIT 1").first();
+  if (!roles) {
+    const system = await env.DB.prepare("SELECT id FROM admin_menus WHERE key = 'system' LIMIT 1").first();
+    if (system?.id) {
+      await env.DB.prepare(
+        `INSERT INTO admin_menus (parent_id, key, title, kind, panel, sort_order, roles, enabled)
+         VALUES (?, 'roles', '角色權限', 'item', 'roles', 22, 'owner', 1)`
+      ).bind(system.id).run();
+    }
+  }
 }
 
 async function listMenuRows(env) {
-  await ensureBootstrapMenus(env);
+  await ensureTeacherMenuLabels(env);
   const rows = await env.DB.prepare(
     `SELECT id, parent_id, key, title, kind, panel, sort_order, roles, enabled, created_at, updated_at
      FROM admin_menus ORDER BY sort_order ASC, id ASC`
@@ -562,6 +602,9 @@ async function adminLogin(request, env) {
   if (!user || Number(user.disabled) || !(await verifyPassword(body.password, user.password_hash))) {
     return json(request, env, { error: "帳號或密碼錯誤。" }, 401);
   }
+  await env.DB.prepare(
+    "UPDATE admin_users SET last_login_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
+  ).bind(user.id).run();
   return json(request, env, {
     ok: true,
     username: user.username,
@@ -653,14 +696,14 @@ async function listUsers(request, env, session) {
   if (search) {
     const term = `%${search.replaceAll("%", "\\%").replaceAll("_", "\\_")}%`;
     rows = await env.DB.prepare(
-      `SELECT id, username, display_name, role, disabled, created_at, updated_at
+      `SELECT id, username, display_name, role, disabled, last_login_at, created_at, updated_at
        FROM admin_users
        WHERE username LIKE ? OR display_name LIKE ?
        ORDER BY role ASC, username ASC`
     ).bind(term, term).all();
   } else {
     rows = await env.DB.prepare(
-      `SELECT id, username, display_name, role, disabled, created_at, updated_at
+      `SELECT id, username, display_name, role, disabled, last_login_at, created_at, updated_at
        FROM admin_users ORDER BY role ASC, username ASC`
     ).all();
   }
