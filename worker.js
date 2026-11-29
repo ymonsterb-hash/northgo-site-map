@@ -587,11 +587,12 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if ((path === "/" || path === "") && request.method === "GET") {
       const body = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>NorthGo Inquiry API</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;margin:2rem;color:#13264b}code{background:#f4f7fa;padding:.1em .35em}</style></head>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:2rem;color:#13264b}a{color:#087e91}code{background:#f4f7fa;padding:.1em .35em}</style></head>
 <body><h1>NorthGo Inquiry API</h1>
 <p>Cloudflare Worker + D1 已上線（支援多人後台帳號）。</p>
+<p><strong>請先開同一網域後台（可避開 GitHub Pages 跨網域封鎖）：</strong><br>
+<a href="/admin.html">開啟 /admin.html</a></p>
 <ul>
-<li>管理後台：<a href="https://ymonsterb-hash.github.io/northgo-site-map/admin.html">GitHub Pages admin</a></li>
 <li>登入 API：<code>POST /api/login</code></li>
 <li>帳號管理：<code>/api/users</code></li>
 <li>公開詢問：<code>POST /api/inquiries/public</code></li>
@@ -600,7 +601,10 @@ export default {
       headers.set("Content-Type", "text/html; charset=utf-8");
       return new Response(body, { status: 200, headers });
     }
-    if (!path.startsWith("/api/") && path !== "/health") return new Response("Not found", { status: 404 });
+    if (!path.startsWith("/api/") && path !== "/health") {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+      return new Response("Not found", { status: 404 });
+    }
     if (!env.DB && path !== "/api/login" && path !== "/api/logout") {
       return json(request, env, { error: "D1 尚未設定。" }, 503);
     }

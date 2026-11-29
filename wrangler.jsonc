@@ -11,8 +11,14 @@
     {
       "binding": "DB",
       "database_name": "northgo-inquiries",
-      "database_id": "5b031a2e-eed1-42e6-b6c4-ab6b2501877c",
+      "database_id": "100eec27-d016-4b94-9ac7-c31b901e4c88",
       "migrations_dir": "d1/migrations"
     }
   ]
+  ,
+  "assets": {
+    "directory": "./worker-public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
 }
