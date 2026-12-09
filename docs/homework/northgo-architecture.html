@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>系統功能架構圖 — Northgo／實際實作</title>
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --muted: #555;
+      --line: #222;
+      --card: #ffffff;
+      --pink: #ffd6e0;
+      --pink-row: #ffe8ef;
+      --rbac: #d32f2f;
+      --front: #2e7d32;
+      --back: #1565c0;
+      --cloud: #6a1b9a;
+      --frame: #111;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 40px;
+      background: #f3f4f6;
+      color: var(--ink);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Helvetica Neue", sans-serif;
+    }
+
+    .sheet {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #fff;
+      border: 2.5px solid var(--frame);
+      border-radius: 6px;
+      padding: 28px 28px 22px;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      margin: 8px 0 22px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .diagram {
+      display: grid;
+      grid-template-columns: 1fr 88px;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .layers {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .layer {
+      border: 1.6px solid #333;
+      border-radius: 8px;
+      background: #fafafa;
+      padding: 12px 14px 14px;
+      min-height: 118px;
+    }
+
+    .layer.foundation {
+      background: var(--pink-row);
+    }
+
+    .layer-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 12px;
+      min-width: 140px;
+      flex: 1 1 140px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .card.wide { flex: 1.6 1 220px; }
+    .card.pink {
+      background: var(--pink);
+    }
+    .card.rbac {
+      border: 2.75px solid var(--rbac);
+      background: #fff;
+    }
+
+    .card .name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .card .meta {
+      font-size: 11px;
+      color: #444;
+      line-height: 1.4;
+      font-weight: 400;
+    }
+
+    .side {
+      display: grid;
+      grid-template-rows: 1fr 1fr 2.05fr;
+      gap: 14px;
+    }
+
+    .tag {
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      letter-spacing: 0.35em;
+      text-orientation: mixed;
+    }
+
+    .tag.front { background: var(--front); }
+    .tag.back { background: var(--back); }
+    .tag.cloud { background: var(--cloud); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 28px;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #ddd;
+      font-size: 12px;
+      color: #333;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 18px;
+      border-radius: 3px;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    .swatch.rbac {
+      background: #fff;
+      border: 2.5px solid var(--rbac);
+    }
+
+    .swatch.pink {
+      background: var(--pink);
+      border: 1.2px solid var(--line);
+    }
+
+    .slogan {
+      margin: 14px 0 0;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .note {
+      margin: 8px 0 0;
+      text-align: center;
+      font-size: 11px;
+      color: #666;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet { border-width: 2px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet" role="img" aria-label="系統功能架構圖 — Northgo 實際實作">
+    <h1>系統功能架構圖</h1>
+    <p class="subtitle">Northgo／實際實作 · ymonsterb-hash/northgo-site-map · v1.2.7</p>
+
+    <div class="diagram">
+      <div class="layers">
+        <!-- L1 前端 -->
+        <section class="layer" aria-label="前端 UI">
+          <h2 class="layer-title">前端 UI</h2>
+          <div class="cards">
+            <div class="card">
+              <div class="name">Pages 網站地圖</div>
+              <div class="meta">index.html</div>
+            </div>
+            <div class="card">
+              <div class="name">貨運詢問表單</div>
+              <div class="meta">freight-logistics.html</div>
+            </div>
+            <div class="card">
+              <div class="name">admin 登入</div>
+              <div class="meta">admin.html</div>
+            </div>
+            <div class="card wide">
+              <div class="name">後台管理（左樹）</div>
+              <div class="meta">詢問／帳號／選單<br />業務管理 · 系統設定（owner）</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- L2 應用 -->
+        <section class="layer" aria-label="應用服務層">
+          <h2 class="layer-title">應用服務層</h2>
+          <div class="cards">
+            <div class="card">
+              <div class="name">詢問 API</div>
+              <div class="meta">/api/inquiries · public</div>
+            </div>
+            <div class="card">
+              <div class="name">帳號 API</div>
+              <div class="meta">/api/users</div>
+            </div>
+            <div class="card">
+              <div class="name">選單 API</div>
+              <div class="meta">/api/menus · /nav</div>
+            </div>
+            <div class="card rbac">
+              <div class="name">RBAC 角色權限</div>
+              <div class="meta">owner ／ editor</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- L3 基礎粉紅 -->
+        <section class="layer foundation" aria-label="基礎服務層">
+          <h2 class="layer-title">基礎服務層</h2>
+          <div class="cards">
+            <div class="card pink">
+              <div class="name">Session</div>
+              <div class="meta">HMAC Bearer ／ logout</div>
+            </div>
+            <div class="card pink">
+              <div class="name">PBKDF2</div>
+              <div class="meta">密碼雜湊</div>
+            </div>
+            <div class="card pink">
+              <div class="name">表單驗證</div>
+              <div class="meta">必填 · Email · honeypot</div>
+            </div>
+            <div class="card pink">
+              <div class="name">靜態 ASSETS</div>
+              <div class="meta">Worker ASSETS · 無 R2</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- L4 基礎設施 -->
+        <section class="layer" aria-label="基礎設施">
+          <h2 class="layer-title">基礎設施</h2>
+          <div class="cards">
+            <div class="card">
+              <div class="name">Cloudflare Workers</div>
+            </div>
+            <div class="card">
+              <div class="name">Cloudflare D1</div>
+            </div>
+            <div class="card wide">
+              <div class="name">GitHub · Wrangler</div>
+              <div class="meta">Pages ／ Actions deploy · wrangler.jsonc</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side" aria-label="前台／後台／雲端">
+        <div class="tag front">前台</div>
+        <div class="tag back">後台</div>
+        <div class="tag cloud">雲端</div>
+      </aside>
+    </div>
+
+    <div class="legend">
+      <span><span class="swatch rbac"></span>紅框 = 權限控制（RBAC owner／editor）</span>
+      <span><span class="swatch pink"></span>粉紅底 = 基礎服務層</span>
+      <span>本圖未含虛線紅框加分項（程式碼無操作紀錄、四語系、CMS、media／R2、動態頁）</span>
+    </div>
+
+    <p class="slogan">Cloudflare Workers × D1｜Northgo 貨運詢問與後台管理（僅實際實作）</p>
+    <p class="note">來源核對：ymonsterb-hash/northgo-site-map · VERSION 1.2.7 · worker.js／wrangler.jsonc／靜態 HTML／d1/migrations</p>
+  </main>
+</body>
+</html>
